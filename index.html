@@ -1,0 +1,208 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Kisumu Polytechnic </title>
+<style>
+body
+{
+margin:0;font-family:Arial,sans-serif;
+background:url('image/school.jpeg') center/cover fixed no-repeat;
+}
+{font-family:Arial;margin:0;background:#f1f7ee}
+header{background:#0f3d91;color:white;padding:12px}
+.sidebar{position:fixed;left:0;top:58px;width:240px;height:100%;background:#111827;color:white;padding:10px}
+.sidebar button{width:100%;padding:10px;margin:4px 0}
+.main{margin-left:260px;padding:20px}
+.section{display:none}
+.card{background:rgb(255, 255, 255);padding:15px;border-radius:8px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;background:rgb(37, 16, 156)}
+th,td{border:1px solid #cccccc;padding:8px}
+input,select,button{padding:7px;margin:3px}
+.deleteBtn{background:#dc2626;color:white;border:none}
+</style>
+</head>
+<body>
+<div id="loginPage" style="display:flex;height:100vh;justify-content:center;align-items:center">
+<div class="card">
+<h2>Kisumu Polytechnic Mis By Oliech</h2>
+<input id="username" placeholder="ADMIN OLIECH"><br>
+<input id="password" type="password" placeholder="1234"><br>
+<button onclick="login()">Login</button>
+<p id="msg"></p>
+</div>
+</div>
+
+<div id="app" style="display:none">
+<header><h2>Kisumu Polytechnic MIS By Oliech</h2></header>
+
+<div class="sidebar">
+<button onclick="show('dashboard')">Dashboard</button>
+<button onclick="show('students')">Students</button>
+<button onclick="show('departments')">Departments</button>
+<button onclick="show('courses')">Courses</button>
+<button onclick="show('units')">Units</button>
+<button onclick="show('fees')">Fees</button>
+<button onclick="show('attendance')">Attendance</button>
+<button onclick="show('exams')">Exams</button>
+<button onclick="show('results')">Results</button>
+<button onclick="show('reports')">Reports</button>
+</div>
+
+<div class="main">
+
+<div id="dashboard" class="section">
+<div class="card"><h3>Dashboard</h3><div id="stats"></div></div>
+</div>
+
+<div id="students" class="section">
+<div class="card">
+<input id="studentName" placeholder="Student Name">
+<input id="admNo" placeholder="Admission No">
+<select id="gender"><option>Male</option><option>Female</option></select>
+<button onclick="addStudent()">Add Student</button>
+</div>
+<table><thead><tr><th>Name</th><th>Adm</th><th>Gender</th><th>Action</th></tr></thead><tbody id="studentTable"></tbody></table>
+</div>
+
+<div id="departments" class="section">
+<div class="card">
+<input id="deptName" placeholder="Department Name">
+<button onclick="addDepartment()">Add</button>
+</div>
+<table><tbody id="deptTable"></tbody></table>
+</div>
+
+<div id="courses" class="section">
+<div class="card">
+<select id="courseDept"></select>
+<input id="courseName" placeholder="Course Name">
+<button onclick="addCourse()">Add</button>
+</div>
+<table><tbody id="courseTable"></tbody></table>
+</div>
+
+<div id="units" class="section">
+<div class="card">
+<select id="unitCourse"></select>
+<input id="unitCode" placeholder="Unit Code">
+<input id="unitName" placeholder="Unit Name">
+<button onclick="addUnit()">Add</button>
+</div>
+<table><tbody id="unitTable"></tbody></table>
+</div>
+
+<div id="fees" class="section">
+<div class="card">
+<input id="fadm" placeholder="Admission">
+<input id="fpaid" placeholder="Amount Paid">
+<button onclick="addFee()">Save</button>
+</div>
+<table><tbody id="feeTable"></tbody></table>
+</div>
+
+<div id="attendance" class="section">
+<div class="card">
+<input id="aadm" placeholder="Admission">
+<select id="astatus"><option>Present</option><option>Absent</option></select>
+<button onclick="addAttendance()">Save</button>
+</div>
+<table><tbody id="attendanceTable"></tbody></table>
+</div>
+
+<div id="exams" class="section">
+<div class="card">
+<input id="eunit" placeholder="Unit">
+<input id="edate" type="date">
+<button onclick="addExam()">Save</button>
+</div>
+<table><tbody id="examTable"></tbody></table>
+</div>
+
+<div id="results" class="section">
+<div class="card">
+<input id="radm" placeholder="Admission">
+<input id="runit" placeholder="Unit">
+<input id="rmarks" placeholder="Marks">
+<button onclick="addResult()">Save</button>
+</div>
+<table><tbody id="resultTable"></tbody></table>
+</div>
+
+<div id="reports" class="section">
+<div class="card"><div id="reportArea"></div></div>
+</div>
+
+</div>
+</div>
+
+<script>
+function get(k){return JSON.parse(localStorage.getItem(k)||'[]')}
+function save(k,v){localStorage.setItem(k,JSON.stringify(v))}
+
+function login(){
+ if(username.value==='ADMIN OLIECH' && password.value==='1234'){
+   loginPage.style.display='none';
+   app.style.display='block';
+   show('dashboard');
+ }else msg.innerText='Invalid Login';
+}
+
+function show(id){
+ document.querySelectorAll('.section').forEach(x=>x.style.display='none');
+ document.getElementById(id).style.display='block';
+ refresh();
+}
+
+function del(key,index){
+ let a=get(key);
+ a.splice(index,1);
+ save(key,a);
+ refresh();
+}
+
+function addDepartment(){let a=get('departments');a.push({name:deptName.value});save('departments',a);refresh();}
+function addCourse(){let a=get('courses');a.push({department:courseDept.value,name:courseName.value});save('courses',a);refresh();}
+function addUnit(){let a=get('units');a.push({course:unitCourse.value,code:unitCode.value,name:unitName.value});save('units',a);refresh();}
+function addStudent(){let a=get('students');a.push({name:studentName.value,adm:admNo.value,gender:gender.value});save('students',a);refresh();}
+function addFee(){let a=get('fees');a.push({adm:fadm.value,paid:fpaid.value,balance:67000-Number(fpaid.value||0)});save('fees',a);refresh();}
+function addAttendance(){let a=get('attendance');a.push({adm:aadm.value,status:astatus.value});save('attendance',a);refresh();}
+function addExam(){let a=get('exams');a.push({unit:eunit.value,date:edate.value});save('exams',a);refresh();}
+function addResult(){let a=get('results');a.push({adm:radm.value,unit:runit.value,marks:rmarks.value});save('results',a);refresh();}
+
+function refresh(){
+ let depts=get('departments');
+ let courses=get('courses');
+
+ courseDept.innerHTML=depts.map(d=>`<option>${d.name}</option>`).join('');
+ unitCourse.innerHTML=courses.map(c=>`<option>${c.name}</option>`).join('');
+
+ deptTable.innerHTML=depts.map((d,i)=>`<tr><td>${d.name}</td><td><button class='deleteBtn' onclick="del('departments',${i})">Delete</button></td></tr>`).join('');
+
+ courseTable.innerHTML=courses.map((c,i)=>`<tr><td>${c.department}</td><td>${c.name}</td><td><button class='deleteBtn' onclick="del('courses',${i})">Delete</button></td></tr>`).join('');
+
+ unitTable.innerHTML=get('units').map((u,i)=>`<tr><td>${u.course}</td><td>${u.code}</td><td>${u.name}</td><td><button class='deleteBtn' onclick="del('units',${i})">Delete</button></td></tr>`).join('');
+
+ studentTable.innerHTML=get('students').map((s,i)=>`<tr><td>${s.name}</td><td>${s.adm}</td><td>${s.gender}</td><td><button class='deleteBtn' onclick="del('students',${i})">Delete</button></td></tr>`).join('');
+
+ feeTable.innerHTML=get('fees').map((x,i)=>`<tr><td>${x.adm}</td><td>${x.paid}</td><td>${x.balance}</td><td><button class='deleteBtn' onclick="del('fees',${i})">Delete</button></td></tr>`).join('');
+
+ attendanceTable.innerHTML=get('attendance').map((x,i)=>`<tr><td>${x.adm}</td><td>${x.status}</td><td><button class='deleteBtn' onclick="del('attendance',${i})">Delete</button></td></tr>`).join('');
+
+ examTable.innerHTML=get('exams').map((x,i)=>`<tr><td>${x.unit}</td><td>${x.date}</td><td><button class='deleteBtn' onclick="del('exams',${i})">Delete</button></td></tr>`).join('');
+
+ resultTable.innerHTML=get('results').map((x,i)=>`<tr><td>${x.adm}</td><td>${x.unit}</td><td>${x.marks}</td><td><button class='deleteBtn' onclick="del('results',${i})">Delete</button></td></tr>`).join('');
+
+ stats.innerHTML=`Students: ${get('students').length} | Departments: ${depts.length} | Courses: ${courses.length} | Units: ${get('units').length}`;
+
+ reportArea.innerHTML=`
+ Total Students: ${get('students').length}<br>
+ Total Departments: ${depts.length}<br>
+ Total Courses: ${courses.length}<br>
+ Total Units: ${get('units').length}<br>
+ Total Results: ${get('results').length}`;
+}
+</script>
+</body>
+</html>
